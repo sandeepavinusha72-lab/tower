@@ -1,735 +1,258 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TOWER SITE 001 | AC &amp; DC Direct URL GET Monitor</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #0b1120;
-      color: #f1f5f9;
-    }
-    .mono {
-      font-family: 'JetBrains Mono', monospace;
-    }
-    @keyframes pulse-danger {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
-      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
-    }
-    .alarm-pulse {
-      animation: pulse-danger 2s infinite;
-    }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>TOWER SITE 001 | Tower Monitor</title>
+<style>
+  :root{
+    --bg:#0a0f16; --panel:#111a25; --panel2:#0e1621; --line:#1f2c3b;
+    --text:#e8eef5; --muted:#7f92a8;
+    --ok:#34d399; --warn:#fbbf24; --bad:#f87171; --off:#64748b; --accent:#38bdf8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{min-height:100vh;background:
+    radial-gradient(900px 400px at 50% -120px,rgba(56,189,248,.10),transparent 70%),var(--bg)}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 20px 40px}
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:14px}
+  .brand svg{width:40px;height:40px;color:var(--accent)}
+  h1{font-size:1.25rem;margin:0;font-weight:650;letter-spacing:.02em}
+  .sub{color:var(--muted);font-size:.85rem;margin-top:2px}
+
+  .pill{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border-radius:999px;
+    border:1px solid var(--line);background:var(--panel);font-weight:600;font-size:.9rem;letter-spacing:.06em}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--off)}
+  .pill.ok{color:var(--ok);border-color:rgba(52,211,153,.35)} .pill.ok .dot{background:var(--ok);animation:pulse 2s infinite}
+  .pill.warn{color:var(--warn);border-color:rgba(251,191,36,.4)} .pill.warn .dot{background:var(--warn);animation:pulse 1.2s infinite}
+  .pill.bad{color:var(--bad);border-color:rgba(248,113,113,.45)} .pill.bad .dot{background:var(--bad);animation:pulse .7s infinite}
+  .pill.off{color:var(--off)}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 currentColor}70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:26px}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:18px;padding:22px 22px 20px;position:relative;overflow:hidden;transition:border-color .3s}
+  .card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--off);transition:background .3s}
+  .card.ok::before{background:var(--ok)} .card.warn::before{background:var(--warn)} .card.bad::before{background:var(--bad)}
+  .card.bad{border-color:rgba(248,113,113,.4)}
+  .label{display:flex;justify-content:space-between;align-items:center;color:var(--muted);
+    font-size:.8rem;text-transform:uppercase;letter-spacing:.12em}
+  .tag{font-size:.7rem;padding:3px 9px;border-radius:6px;background:rgba(100,116,139,.15);color:var(--off);letter-spacing:.08em}
+  .ok .tag{background:rgba(52,211,153,.12);color:var(--ok)}
+  .warn .tag{background:rgba(251,191,36,.12);color:var(--warn)}
+  .bad .tag{background:rgba(248,113,113,.14);color:var(--bad)}
+  .value{font-size:3.4rem;font-weight:700;margin:16px 0 4px;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+  .value small{font-size:1.2rem;font-weight:500;color:var(--muted);margin-left:6px;letter-spacing:0}
+  .note{color:var(--muted);font-size:.82rem;min-height:1.2em}
+
+  .bar{position:relative;height:8px;border-radius:99px;background:#17222f;margin-top:20px}
+  .band{position:absolute;top:0;bottom:0;border-radius:99px;background:rgba(52,211,153,.22)}
+  .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--off);width:0;transition:width .6s ease,background .3s}
+  .ok .fill{background:var(--ok)} .warn .fill{background:var(--warn)} .bad .fill{background:var(--bad)}
+  .scale{display:flex;justify-content:space-between;color:#4d5f73;font-size:.7rem;margin-top:7px;font-variant-numeric:tabular-nums}
+
+  footer{margin-top:26px;padding:16px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);
+    display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.85rem}
+  footer b{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
+  @media(max-width:520px){.value{font-size:2.8rem}}
+</style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-sky-500 selection:text-white">
-
-  <div id="dashboard-app" class="flex-1 flex flex-col">
-
-    <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-30 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <h1 id="header-site-id" class="text-base sm:text-lg font-extrabold tracking-tight text-white">TOWER SITE 001</h1>
-              <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                Direct URL GET &bull; No Cloud
-              </span>
-            </div>
-            <p class="text-xs text-slate-400">Local Browser URL Query Updater &bull; Main AC &amp; DC Supply Telemetry</p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
-          <div id="link-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-semibold">
-            <span id="link-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span id="link-text">URL GET: READY</span>
-          </div>
-
-          <div class="hidden md:flex flex-col text-right px-3 py-1 rounded-xl bg-slate-950 border border-slate-800">
-            <span class="text-[10px] uppercase tracking-wider text-slate-500">Last Updated</span>
-            <span id="last-update-time" class="text-xs font-semibold text-slate-200 mono">--</span>
-          </div>
-        </div>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M24 20v22M24 20l-9 22M24 20l9 22M17.5 34h13M20 27h8"/>
+        <circle cx="24" cy="15" r="2.6" fill="currentColor"/>
+        <path d="M17 9.5a10 10 0 0 0 0 11M31 9.5a10 10 0 0 1 0 11M12 5.5a16 16 0 0 0 0 19M36 5.5a16 16 0 0 1 0 19"/>
+      </svg>
+      <div>
+        <h1 id="siteTitle">TOWER SITE 001</h1>
+        <div class="sub">Cloudflare D1 Live Telemetry</div>
       </div>
-    </header>
+    </div>
+    <div id="overall" class="pill off"><span class="dot"></span><span id="overallText">CONNECTING...</span></div>
+  </header>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <div class="grid">
+    <section class="card" id="cAc">
+      <div class="label"><span>AC Voltage</span><span class="tag" id="tAc">--</span></div>
+      <div class="value"><span id="vAc">--</span><small>V</small></div>
+      <div class="note" id="nAc">Mains supply</div>
+      <div class="bar"><div class="band" id="bandAc"></div><div class="fill" id="fillAc"></div></div>
+      <div class="scale"><span>0</span><span>150</span><span>300 V</span></div>
+    </section>
 
-      <!-- Active Alarm Banner -->
-      <div id="active-alarm-banner" class="hidden bg-red-950/80 border border-red-500/50 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 alarm-pulse">
-        <div class="flex items-start gap-3">
-          <div class="p-2 rounded-xl bg-red-500/20 text-red-400 shrink-0 mt-0.5">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-red-400">Power Fault Detected</span>
-              <span class="text-[11px] px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 mono">URL GET ALERT</span>
-            </div>
-            <p id="alarm-banner-text" class="text-sm font-semibold text-white mt-0.5">
-              ALERT: TOWER SITE 001 — Check AC/DC power supply.
-            </p>
-          </div>
-        </div>
-        <button onclick="acknowledgeAllAlarms()"
-          class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition shrink-0 cursor-pointer">
-          Acknowledge Alarm
-        </button>
-      </div>
-
-      <!-- Mobile Last Update Bar -->
-      <div class="md:hidden flex items-center justify-between px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
-        <span class="text-slate-400">Last Updated:</span>
-        <span id="last-update-time-mobile" class="font-semibold text-slate-200 mono">--</span>
-      </div>
-
-      <!-- AC & DC Status Cards -->
-      <section aria-label="Live AC and DC Telemetry">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400">Live AC &amp; DC Power Telemetry</h2>
-          <div class="flex items-center gap-4 text-xs text-slate-400">
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Normal</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-red-500"></span> Abnormal / Fault</span>
-            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-slate-500"></span> Unknown / Offline</span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <!-- CARD 1: MAIN AC SUPPLY -->
-          <div id="card-ac" class="rounded-2xl bg-slate-900 border-2 border-emerald-500/40 p-5 transition-all duration-300 flex flex-col justify-between">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">1. Main AC Supply</span>
-                <p class="text-[11px] text-slate-500 mt-0.5">AC Mains Line &bull; Query Key <code class="text-slate-300 mono">ac</code> &amp; <code class="text-slate-300 mono">ac_v</code></p>
-              </div>
-              <div id="icon-ac" class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-            </div>
-
-            <div class="my-5">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-2.5">
-                  <span id="dot-ac" class="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0"></span>
-                  <span id="status-ac" class="text-2xl font-extrabold tracking-tight text-emerald-400 mono">AC SUPPLY: ON</span>
-                </div>
-                <span id="voltage-ac" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-sm font-bold text-slate-200 mono">230.0 V AC</span>
-              </div>
-              <p id="desc-ac" class="text-xs text-slate-400 mt-2">230 V / 50 Hz mains AC supply healthy.</p>
-            </div>
-
-            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-              <span>Last State Change:</span>
-              <span id="time-ac" class="mono text-slate-300">--</span>
-            </div>
-          </div>
-
-          <!-- CARD 2: DC SUPPLY / BATTERY BUS -->
-          <div id="card-dc" class="rounded-2xl bg-slate-900 border-2 border-emerald-500/40 p-5 transition-all duration-300 flex flex-col justify-between">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">2. DC Supply / Bus</span>
-                <p class="text-[11px] text-slate-500 mt-0.5">Rectifier / Battery Bus &bull; Query Key <code class="text-slate-300 mono">dc</code> &amp; <code class="text-slate-300 mono">dc_v</code></p>
-              </div>
-              <div id="icon-dc" class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
-                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-            </div>
-
-            <div class="my-5">
-              <div class="flex items-center justify-between gap-2 flex-wrap">
-                <div class="flex items-center gap-2.5">
-                  <span id="dot-dc" class="w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0"></span>
-                  <span id="status-dc" class="text-2xl font-extrabold tracking-tight text-emerald-400 mono">DC SUPPLY: ON</span>
-                </div>
-                <span id="voltage-dc" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-sm font-bold text-slate-200 mono">48.0 V DC</span>
-              </div>
-              <p id="desc-dc" class="text-xs text-slate-400 mt-2">DC power bus active and within normal operating range.</p>
-            </div>
-
-            <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
-              <span>Last State Change:</span>
-              <span id="time-dc" class="mono text-slate-300">--</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Direct URL GET & Text-to-URL Editor -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
-        <div class="px-5 py-3.5 bg-slate-950/60 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
-            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-sky-500/15 text-sky-400 border border-sky-500/30">
-              Direct URL Editor
-            </span>
-            <h3 class="text-sm font-bold text-white">Update AC &amp; DC Values Directly via URL GET</h3>
-          </div>
-          <span class="text-xs text-slate-400">Updates browser address bar (<code class="text-sky-400 mono">?ac=...&amp;dc=...</code>) locally</span>
-        </div>
-
-        <div class="p-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div class="lg:col-span-7 space-y-4">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Main AC Supply</span>
-                <div class="flex gap-2">
-                  <button onclick="updateViaUrl({ ac: 'ON', acVoltage: 230 })"
-                    class="flex-1 py-2 px-3 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs font-bold transition cursor-pointer">
-                    AC: ON (230V)
-                  </button>
-                  <button onclick="updateViaUrl({ ac: 'OFF', acVoltage: 0 })"
-                    class="flex-1 py-2 px-3 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 text-xs font-bold transition cursor-pointer">
-                    AC: OFF (0V)
-                  </button>
-                </div>
-              </div>
-
-              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">DC Supply / Bus</span>
-                <div class="flex gap-2">
-                  <button onclick="updateViaUrl({ dc: 'ON', dcVoltage: 48 })"
-                    class="flex-1 py-2 px-3 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-400 text-xs font-bold transition cursor-pointer">
-                    DC: ON (48V)
-                  </button>
-                  <button onclick="updateViaUrl({ dc: 'OFF', dcVoltage: 0 })"
-                    class="flex-1 py-2 px-3 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 text-xs font-bold transition cursor-pointer">
-                    DC: OFF (0V)
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 space-y-2.5">
-              <label for="text-get-input" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                Text or Query String to URL GET
-              </label>
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input id="text-get-input" type="text"
-                  placeholder="Example: ac=OFF&ac_v=0&dc=ON&dc_v=48.2  OR  AC: OFF 0V, DC: ON 48.2V"
-                  class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white mono focus:outline-none focus:border-sky-500" />
-                <button onclick="applyTextToUrl()"
-                  class="px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition shrink-0 cursor-pointer">
-                  Update URL
-                </button>
-              </div>
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                <p class="text-[11px] text-slate-500">
-                  Keys: <code class="text-slate-300 mono">ac</code>, <code class="text-slate-300 mono">ac_v</code>, <code class="text-slate-300 mono">dc</code>, <code class="text-slate-300 mono">dc_v</code>, <code class="text-slate-300 mono">site_id</code>
-                </p>
-                <button onclick="setUnknownState()"
-                  class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-300 transition cursor-pointer">
-                  Set Unknown (Grey)
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="lg:col-span-5 flex flex-col justify-between bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-400">Active Browser URL (GET)</span>
-                <button onclick="copyShareUrl()" class="text-[11px] text-sky-400 hover:text-sky-300 font-semibold cursor-pointer">
-                  Copy URL
-                </button>
-              </div>
-              <pre id="active-url-box" class="text-[11px] leading-relaxed text-emerald-300 bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 break-all whitespace-pre-wrap mono"></pre>
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Parsed GET Parameters</span>
-                <span class="text-[10px] text-slate-500 mono">URLSearchParams</span>
-              </div>
-              <pre id="parsed-params-box" class="text-[11px] leading-relaxed text-slate-200 bg-slate-900/90 p-2.5 rounded-lg border border-slate-800 overflow-x-auto mono"></pre>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Historical Event Log Table -->
-      <section class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
-        <div class="px-5 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="text-sm font-bold text-white">Session AC &amp; DC Event Log</h3>
-            <p class="text-xs text-slate-400">Local Browser History &bull; Direct URL GET Changes &amp; Alerts</p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <select id="log-filter" onchange="renderLogs()"
-              class="px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
-              <option value="ALL">All Records</option>
-              <option value="ABNORMAL">Abnormal Events Only (Red)</option>
-              <option value="NORMAL">Normal Status Only (Green)</option>
-              <option value="AC">Main AC Supply</option>
-              <option value="DC">DC Supply / Bus</option>
-            </select>
-
-            <button onclick="exportCSV()"
-              class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition flex items-center gap-1.5 cursor-pointer">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-              </svg>
-              Export CSV
-            </button>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-950/70 border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <th class="py-3 px-4">Date &amp; Time</th>
-                <th class="py-3 px-4">Site ID</th>
-                <th class="py-3 px-4">Channel</th>
-                <th class="py-3 px-4">Recorded Status</th>
-                <th class="py-3 px-4">Condition</th>
-                <th class="py-3 px-4">Source</th>
-                <th class="py-3 px-4 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody id="event-log-tbody" class="divide-y divide-slate-800/70 text-xs">
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-    </main>
-
-    <footer class="border-t border-slate-800/80 bg-slate-950 py-4 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
-      <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-        <span>TOWER SITE 001 &bull; Direct URL GET AC &amp; DC Monitoring Dashboard</span>
-        <span class="mono">Client-Side URLSearchParams &bull; Zero Cloud Dependency</span>
-      </div>
-    </footer>
+    <section class="card" id="cDc">
+      <div class="label"><span>DC Voltage</span><span class="tag" id="tDc">--</span></div>
+      <div class="value"><span id="vDc">--</span><small>V</small></div>
+      <div class="note" id="nDc">Battery / rectifier bus</div>
+      <div class="bar"><div class="band" id="bandDc"></div><div class="fill" id="fillDc"></div></div>
+      <div class="scale"><span>0</span><span>35</span><span>70 V</span></div>
+    </section>
   </div>
 
-  <!-- Toast Box -->
-  <div id="toast-box" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-800 border border-slate-700 text-white px-4 py-3 rounded-xl shadow-2xl text-xs font-medium flex items-center gap-2.5">
-    <span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
-    <span id="toast-message">Notification</span>
-  </div>
+  <footer>
+    <span>Last update: <b id="lastTime">never</b> <span id="lastAgo"></span></span>
+    <span id="connStatus">Polling every 5 s</span>
+  </footer>
+</div>
 
-  <script>
-    const DEFAULT_SITE_ID = 'TOWER SITE 001';
+<script>
+const CFG = {
+  siteId: 'TOWER SITE 001',
+  apiBase: 'https://aged-bird-45d0tower-api.sandeepavinusha72.workers.dev',
+  pollMs: 5000,
+  staleSec: 300,
+  ac: { min: 0, max: 300, okLo: 200, okHi: 250, warnLo: 180, warnHi: 260 },
+  dc: { min: 0, max: 70,  okLo: 46,  okHi: 58,  warnLo: 44,  warnHi: 60  }
+};
 
-    const state = {
-      siteId: DEFAULT_SITE_ID,
-      lastUpdate: new Date(),
-      ac: { value: 'ON', voltage: 230, changedAt: new Date() },
-      dc: { value: 'ON', voltage: 48, changedAt: new Date() },
-      logs: []
-    };
+const $ = id => document.getElementById(id);
+const urlParams = new URLSearchParams(window.location.search);
+const activeSiteId = (urlParams.get('site_id') || CFG.siteId).trim();
 
-    function formatDateTime(dateObj) {
-      const d = dateObj instanceof Date && !Number.isNaN(dateObj.getTime()) ? dateObj : new Date();
-      const pad = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-    }
+function parseQueryVal(stateKey, valKey, onDefault){
+  const st = (urlParams.get(stateKey) || '').toUpperCase();
+  const raw = urlParams.get(valKey);
+  if (st === 'OFF') return 0;
+  if (raw !== null && raw !== '') return Number.parseFloat(raw);
+  if (st === 'ON') return onDefault;
+  return null;
+}
 
-    function formatVoltage(val, unit) {
-      const num = Number(val);
-      if (!Number.isFinite(num)) return `-- ${unit}`;
-      return `${num.toFixed(1)} ${unit}`;
-    }
+const queryAc = parseQueryVal('ac', 'ac_v', 230);
+const queryDc = parseQueryVal('dc', 'dc_v', 48);
+const hasQueryOverride = queryAc !== null || queryDc !== null;
 
-    function sanitizeSiteId(raw) {
-      if (!raw || typeof raw !== 'string') return DEFAULT_SITE_ID;
-      const cleaned = raw.replace(/[^\w\s-]/g, '').trim().slice(0, 40);
-      return cleaned || DEFAULT_SITE_ID;
-    }
+let state = {
+  site_id: activeSiteId,
+  ac: queryAc,
+  dc: queryDc,
+  updated: hasQueryOverride ? Math.floor(Date.now() / 1000) : null,
+  serverNow: Math.floor(Date.now() / 1000),
+  fetchedAtMs: performance.now()
+};
 
-    function parseVoltage(raw, fallback) {
-      if (raw === null || raw === undefined || String(raw).trim() === '') return fallback;
-      const parsed = Number.parseFloat(String(raw).trim());
-      return Number.isFinite(parsed) ? parsed : fallback;
-    }
+function level(v, c){
+  if (v < c.warnLo || v > c.warnHi) return 'bad';
+  if (v < c.okLo   || v > c.okHi)   return 'warn';
+  return 'ok';
+}
 
-    function parseInputToChanges(rawInput) {
-      const changes = {};
-      if (!rawInput || typeof rawInput !== 'string') return changes;
+function pct(v, c){
+  return Math.max(0, Math.min(100, (v - c.min) / (c.max - c.min) * 100));
+}
 
-      const trimmed = rawInput.trim();
-      const queryPart = trimmed.includes('?') ? trimmed.slice(trimmed.indexOf('?') + 1) : trimmed;
-      const params = new URLSearchParams(queryPart.replace(/[;\n]+/g, '&'));
+function drawBand(id, c){
+  const b = $(id);
+  b.style.left  = pct(c.okLo, c) + '%';
+  b.style.width = (pct(c.okHi, c) - pct(c.okLo, c)) + '%';
+}
 
-      const siteParam = params.get('site_id') || params.get('site');
-      if (siteParam !== null) {
-        changes.siteId = sanitizeSiteId(siteParam);
-      }
+function fmtAgo(s){
+  if (s < 5) return 'just now';
+  if (s < 60) return s + ' s ago';
+  if (s < 3600) return Math.floor(s / 60) + ' min ago';
+  if (s < 86400) return Math.floor(s / 3600) + ' h ' + Math.floor((s % 3600) / 60) + ' min ago';
+  return Math.floor(s / 86400) + ' d ago';
+}
 
-      const acParam = (params.get('ac') || params.get('ac_supply') || '').toUpperCase();
-      if (acParam === 'ON' || acParam === 'OFF' || acParam === 'UNKNOWN') {
-        changes.ac = acParam;
-      }
+async function pollStatus(){
+  if (hasQueryOverride) {
+    $('connStatus').textContent = 'URL preview mode';
+    render();
+    return;
+  }
+  try {
+    const endpoint = `${CFG.apiBase}/status?site_id=${encodeURIComponent(activeSiteId)}`;
+    const res = await fetch(endpoint, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
 
-      const dcParam = (params.get('dc') || params.get('dc_supply') || '').toUpperCase();
-      if (dcParam === 'ON' || dcParam === 'OFF' || dcParam === 'UNKNOWN') {
-        changes.dc = dcParam;
-      }
+    state.site_id = data.site_id || activeSiteId;
+    state.ac = data.ac !== null && data.ac !== undefined ? Number(data.ac) : null;
+    state.dc = data.dc !== null && data.dc !== undefined ? Number(data.dc) : null;
+    state.updated = data.updated ? Number(data.updated) : null;
+    state.serverNow = data.now ? Number(data.now) : Math.floor(Date.now() / 1000);
+    state.fetchedAtMs = performance.now();
+    $('connStatus').textContent = 'Live API connected';
+  } catch (err) {
+    $('connStatus').textContent = 'API error (' + err.message + ')';
+  }
+  render();
+}
 
-      if (params.has('ac_v') || params.has('ac_voltage')) {
-        changes.acVoltage = parseVoltage(params.get('ac_v') ?? params.get('ac_voltage'), state.ac.voltage);
-      }
+function render(){
+  $('siteTitle').textContent = state.site_id;
 
-      if (params.has('dc_v') || params.has('dc_voltage')) {
-        changes.dcVoltage = parseVoltage(params.get('dc_v') ?? params.get('dc_voltage'), state.dc.voltage);
-      }
+  const elapsedSec = state.fetchedAtMs ? Math.floor((performance.now() - state.fetchedAtMs) / 1000) : 0;
+  const approxNow = (state.serverNow || Math.floor(Date.now() / 1000)) + elapsedSec;
+  const age = state.updated ? Math.max(0, approxNow - state.updated) : null;
+  const offline = !hasQueryOverride && CFG.staleSec > 0 && (age === null || age > CFG.staleSec);
+  const levels = [];
 
-      const upper = trimmed.toUpperCase();
-      if (!changes.ac) {
-        if (/\bAC\s*[:=-]?\s*OFF\b/.test(upper)) changes.ac = 'OFF';
-        else if (/\bAC\s*[:=-]?\s*ON\b/.test(upper)) changes.ac = 'ON';
-        else if (/\bAC\s*[:=-]?\s*UNKNOWN\b/.test(upper)) changes.ac = 'UNKNOWN';
-      }
+  if (state.ac !== null && Number.isFinite(state.ac)){
+    let l = level(state.ac, CFG.ac);
+    let t = { ok: 'NORMAL', warn: 'WARNING', bad: 'ALARM' }[l];
+    let n = 'Mains supply';
+    if (state.ac < 50){ l = 'bad'; t = 'MAINS FAIL'; n = 'No AC input detected'; }
+    else if (l !== 'ok') n = state.ac < CFG.ac.okLo ? 'Low voltage' : 'High voltage';
+    if (offline) l = 'off';
 
-      if (!changes.dc) {
-        if (/\bDC\s*[:=-]?\s*OFF\b/.test(upper)) changes.dc = 'OFF';
-        else if (/\bDC\s*[:=-]?\s*ON\b/.test(upper)) changes.dc = 'ON';
-        else if (/\bDC\s*[:=-]?\s*UNKNOWN\b/.test(upper)) changes.dc = 'UNKNOWN';
-      }
+    $('vAc').textContent = state.ac.toFixed(1);
+    $('fillAc').style.width = pct(state.ac, CFG.ac) + '%';
+    $('tAc').textContent = offline ? 'STALE' : t;
+    $('nAc').textContent = n;
+    $('cAc').className = 'card ' + l;
+    levels.push(l);
+  }
 
-      if (changes.acVoltage === undefined) {
-        const acVoltMatch = upper.match(/\bAC[^0-9-]*(-?\d+(?:\.\d+)?)\s*V\b/);
-        if (acVoltMatch) changes.acVoltage = parseVoltage(acVoltMatch[1], state.ac.voltage);
-      }
+  if (state.dc !== null && Number.isFinite(state.dc)){
+    let l = level(state.dc, CFG.dc);
+    let t = { ok: 'NORMAL', warn: 'WARNING', bad: 'ALARM' }[l];
+    let n = 'Battery / rectifier bus';
+    if (l !== 'ok') n = state.dc < CFG.dc.okLo ? 'Low voltage' : 'High voltage';
+    if (offline) l = 'off';
 
-      if (changes.dcVoltage === undefined) {
-        const dcVoltMatch = upper.match(/\bDC[^0-9-]*(-?\d+(?:\.\d+)?)\s*V\b/);
-        if (dcVoltMatch) changes.dcVoltage = parseVoltage(dcVoltMatch[1], state.dc.voltage);
-      }
+    $('vDc').textContent = state.dc.toFixed(1);
+    $('fillDc').style.width = pct(state.dc, CFG.dc) + '%';
+    $('tDc').textContent = offline ? 'STALE' : t;
+    $('nDc').textContent = n;
+    $('cDc').className = 'card ' + l;
+    levels.push(l);
+  }
 
-      return changes;
-    }
+  let ov = 'off', txt = 'WAITING FOR DATA';
+  if (state.updated){
+    if (offline){ ov = 'off'; txt = 'OFFLINE'; }
+    else if (levels.includes('bad')){ ov = 'bad'; txt = 'ALARM'; }
+    else if (levels.includes('warn')){ ov = 'warn'; txt = 'WARNING'; }
+    else { ov = 'ok'; txt = 'ALL NORMAL'; }
+  }
+  $('overall').className = 'pill ' + ov;
+  $('overallText').textContent = txt;
+  document.title = (ov === 'bad' ? '⚠ ' : '') + state.site_id + ' - ' + txt;
 
-    function syncBrowserUrl() {
-      const url = new URL(window.location.href);
-      url.searchParams.set('site_id', state.siteId);
-      url.searchParams.set('ac', state.ac.value);
-      url.searchParams.set('ac_v', String(state.ac.voltage));
-      url.searchParams.set('dc', state.dc.value);
-      url.searchParams.set('dc_v', String(state.dc.voltage));
-      window.history.replaceState({}, '', url.toString());
-    }
-
-    function updateViaUrl(changes, sourceLabel = 'Direct URL GET') {
-      const now = new Date();
-      state.lastUpdate = now;
-
-      if (changes.siteId !== undefined) {
-        state.siteId = sanitizeSiteId(changes.siteId);
-      }
-
-      if (changes.ac !== undefined || changes.acVoltage !== undefined) {
-        const nextAc = changes.ac ?? state.ac.value;
-        const nextAcV = changes.acVoltage !== undefined
-          ? parseVoltage(changes.acVoltage, state.ac.voltage)
-          : (nextAc === 'OFF' ? 0 : nextAc === 'ON' && state.ac.voltage === 0 ? 230 : state.ac.voltage);
-
-        const stateChanged = nextAc !== state.ac.value || nextAcV !== state.ac.voltage;
-        state.ac.value = nextAc;
-        state.ac.voltage = nextAcV;
-        if (stateChanged) state.ac.changedAt = now;
-
-        const cond = nextAc === 'ON' ? 'NORMAL' : nextAc === 'OFF' ? 'ABNORMAL' : 'UNKNOWN';
-        addLog('AC', 'Main AC Supply', `AC: ${nextAc} (${formatVoltage(nextAcV, 'V AC')})`, cond, sourceLabel);
-      }
-
-      if (changes.dc !== undefined || changes.dcVoltage !== undefined) {
-        const nextDc = changes.dc ?? state.dc.value;
-        const nextDcV = changes.dcVoltage !== undefined
-          ? parseVoltage(changes.dcVoltage, state.dc.voltage)
-          : (nextDc === 'OFF' ? 0 : nextDc === 'ON' && state.dc.voltage === 0 ? 48 : state.dc.voltage);
-
-        const stateChanged = nextDc !== state.dc.value || nextDcV !== state.dc.voltage;
-        state.dc.value = nextDc;
-        state.dc.voltage = nextDcV;
-        if (stateChanged) state.dc.changedAt = now;
-
-        const cond = nextDc === 'ON' ? 'NORMAL' : nextDc === 'OFF' ? 'ABNORMAL' : 'UNKNOWN';
-        addLog('DC', 'DC Supply / Bus', `DC: ${nextDc} (${formatVoltage(nextDcV, 'V DC')})`, cond, sourceLabel);
-      }
-
-      syncBrowserUrl();
-      updateDashboardUI();
-      showToast(`Updated via ${sourceLabel}`);
-    }
-
-    function applyTextToUrl() {
-      const inputEl = document.getElementById('text-get-input');
-      const rawText = inputEl.value;
-      const changes = parseInputToChanges(rawText);
-      if (Object.keys(changes).length === 0) {
-        showToast('No valid AC/DC parameters found in text.');
-        return;
-      }
-      updateViaUrl(changes, 'Text-to-URL GET');
-    }
-
-    function setUnknownState() {
-      updateViaUrl({
-        ac: 'UNKNOWN',
-        dc: 'UNKNOWN'
-      }, 'URL GET Offline/Unknown');
-    }
-
-    function copyShareUrl() {
-      const currentUrl = window.location.href;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(currentUrl)
-          .then(() => showToast('Copied current GET URL to clipboard.'))
-          .catch(() => showToast('Could not copy automatically; copy from address bar.'));
-      } else {
-        showToast('Copy URL directly from the browser address bar.');
-      }
-    }
-
-    function updateDashboardUI() {
-      document.getElementById('header-site-id').textContent = state.siteId;
-
-      const formattedNow = formatDateTime(state.lastUpdate);
-      document.getElementById('last-update-time').textContent = formattedNow;
-      document.getElementById('last-update-time-mobile').textContent = formattedNow;
-
-      const acCond = state.ac.value === 'ON' ? 'NORMAL' : state.ac.value === 'OFF' ? 'ABNORMAL' : 'UNKNOWN';
-      applyCardStyle(
-        'ac',
-        `AC SUPPLY: ${state.ac.value}`,
-        formatVoltage(state.ac.voltage, 'V AC'),
-        acCond,
-        state.ac.value === 'ON'
-          ? '230 V / 50 Hz mains AC supply healthy.'
-          : state.ac.value === 'OFF'
-          ? 'CRITICAL: Main AC power supply is OFF!'
-          : 'AC supply state is unknown.',
-        formatDateTime(state.ac.changedAt)
-      );
-
-      const dcCond = state.dc.value === 'ON' ? 'NORMAL' : state.dc.value === 'OFF' ? 'ABNORMAL' : 'UNKNOWN';
-      applyCardStyle(
-        'dc',
-        `DC SUPPLY: ${state.dc.value}`,
-        formatVoltage(state.dc.voltage, 'V DC'),
-        dcCond,
-        state.dc.value === 'ON'
-          ? 'DC power bus active and within normal range.'
-          : state.dc.value === 'OFF'
-          ? 'CRITICAL: DC supply / bus is OFF!'
-          : 'DC supply state is unknown.',
-        formatDateTime(state.dc.changedAt)
-      );
-
-      const activeAlerts = [];
-      if (state.ac.value === 'OFF') activeAlerts.push(`MAIN AC OFF (${formatVoltage(state.ac.voltage, 'V AC')})`);
-      if (state.dc.value === 'OFF') activeAlerts.push(`DC SUPPLY OFF (${formatVoltage(state.dc.voltage, 'V DC')})`);
-
-      const banner = document.getElementById('active-alarm-banner');
-      if (activeAlerts.length > 0) {
-        banner.classList.remove('hidden');
-        document.getElementById('alarm-banner-text').textContent =
-          `ALERT: ${state.siteId} — ${activeAlerts.join(' | ')}`;
-      } else {
-        banner.classList.add('hidden');
-      }
-
-      document.getElementById('active-url-box').textContent = window.location.href;
-      document.getElementById('parsed-params-box').textContent = JSON.stringify({
-        site_id: state.siteId,
-        ac: state.ac.value,
-        ac_v: state.ac.voltage,
-        dc: state.dc.value,
-        dc_v: state.dc.voltage,
-        updated_at: formattedNow
-      }, null, 2);
-
-      renderLogs();
-    }
-
-    function applyCardStyle(key, titleText, voltageText, condition, descText, timeText) {
-      const card = document.getElementById(`card-${key}`);
-      const icon = document.getElementById(`icon-${key}`);
-      const dot = document.getElementById(`dot-${key}`);
-      const status = document.getElementById(`status-${key}`);
-      const voltage = document.getElementById(`voltage-${key}`);
-      const desc = document.getElementById(`desc-${key}`);
-      const time = document.getElementById(`time-${key}`);
-
-      status.textContent = titleText;
-      voltage.textContent = voltageText;
-      desc.textContent = descText;
-      time.textContent = timeText;
-
-      if (condition === 'NORMAL') {
-        card.className = 'rounded-2xl bg-slate-900 border-2 border-emerald-500/40 p-5 transition-all duration-300 flex flex-col justify-between';
-        icon.className = 'w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0';
-        dot.className = 'w-3.5 h-3.5 rounded-full bg-emerald-500 shrink-0';
-        status.className = 'text-2xl font-extrabold tracking-tight text-emerald-400 mono';
-      } else if (condition === 'ABNORMAL') {
-        card.className = 'rounded-2xl bg-red-950/30 border-2 border-red-500 p-5 transition-all duration-300 flex flex-col justify-between alarm-pulse';
-        icon.className = 'w-11 h-11 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center shrink-0';
-        dot.className = 'w-3.5 h-3.5 rounded-full bg-red-500 animate-ping shrink-0';
-        status.className = 'text-2xl font-extrabold tracking-tight text-red-400 mono';
-      } else {
-        card.className = 'rounded-2xl bg-slate-900 border-2 border-slate-700 p-5 transition-all duration-300 flex flex-col justify-between opacity-85';
-        icon.className = 'w-11 h-11 rounded-xl bg-slate-800 text-slate-400 flex items-center justify-center shrink-0';
-        dot.className = 'w-3.5 h-3.5 rounded-full bg-slate-500 shrink-0';
-        status.className = 'text-2xl font-extrabold tracking-tight text-slate-400 mono';
-      }
-    }
-
-    function addLog(category, parameter, statusText, condition, source) {
-      state.logs.unshift({
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        timestamp: formatDateTime(new Date()),
-        siteId: state.siteId,
-        category,
-        parameter,
-        statusText,
-        condition,
-        source,
-        acked: condition !== 'ABNORMAL'
-      });
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function renderLogs() {
-      const filter = document.getElementById('log-filter').value;
-      const tbody = document.getElementById('event-log-tbody');
-
-      const filtered = state.logs.filter(item => {
-        if (filter === 'ALL') return true;
-        if (filter === 'ABNORMAL') return item.condition === 'ABNORMAL';
-        if (filter === 'NORMAL') return item.condition === 'NORMAL';
-        return item.category === filter;
-      });
-
-      tbody.innerHTML = filtered.map(row => {
-        let badgeHtml = '';
-        if (row.condition === 'NORMAL') {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Green &bull; Normal</span>`;
-        } else if (row.condition === 'ABNORMAL') {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-red-500/15 text-red-400 border border-red-500/30"><span class="w-1.5 h-1.5 rounded-full bg-red-400"></span>Red &bull; Abnormal</span>`;
-        } else {
-          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-700/50 text-slate-300 border border-slate-600"><span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>Grey &bull; Unknown</span>`;
-        }
-
-        const safeId = escapeHtml(row.id);
-        const actionHtml = !row.acked
-          ? `<button data-ack-id="${safeId}" onclick="ackRow(this.dataset.ackId)" class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold cursor-pointer">Acknowledge</button>`
-          : `<span class="text-slate-500 text-[11px]">Logged</span>`;
-
-        const statusColor = row.condition === 'ABNORMAL'
-          ? 'text-red-400'
-          : row.condition === 'NORMAL'
-          ? 'text-emerald-400'
-          : 'text-slate-400';
-
-        return `
-          <tr class="hover:bg-slate-800/40 transition">
-            <td class="py-3 px-4 mono text-slate-300 whitespace-nowrap">${escapeHtml(row.timestamp)}</td>
-            <td class="py-3 px-4 font-semibold text-slate-200 whitespace-nowrap">${escapeHtml(row.siteId)}</td>
-            <td class="py-3 px-4 text-slate-300">${escapeHtml(row.parameter)}</td>
-            <td class="py-3 px-4 mono font-semibold ${statusColor}">${escapeHtml(row.statusText)}</td>
-            <td class="py-3 px-4 whitespace-nowrap">${badgeHtml}</td>
-            <td class="py-3 px-4 text-slate-400 whitespace-nowrap">${escapeHtml(row.source)}</td>
-            <td class="py-3 px-4 text-right whitespace-nowrap">${actionHtml}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    function ackRow(id) {
-      const target = state.logs.find(r => String(r.id) === String(id));
-      if (target) {
-        target.acked = true;
-        renderLogs();
-        showToast('Event acknowledged.');
-      }
-    }
-
-    function acknowledgeAllAlarms() {
-      state.logs.forEach(r => { r.acked = true; });
-      document.getElementById('active-alarm-banner').classList.add('hidden');
-      renderLogs();
-      showToast('All active alarms acknowledged.');
-    }
-
-    function exportCSV() {
-      const headers = ['Date_Time', 'Site_ID', 'Channel', 'Recorded_Status', 'Condition', 'Source'];
-      const lines = [headers.join(',')];
-      state.logs.forEach(r => {
-        lines.push([
-          `"${String(r.timestamp).replace(/"/g, '""')}"`,
-          `"${String(r.siteId).replace(/"/g, '""')}"`,
-          `"${String(r.parameter).replace(/"/g, '""')}"`,
-          `"${String(r.statusText).replace(/"/g, '""')}"`,
-          `"${String(r.condition).replace(/"/g, '""')}"`,
-          `"${String(r.source).replace(/"/g, '""')}"`
-        ].join(','));
-      });
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'TOWER_SITE_001_AC_DC_URL_Logs.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Downloaded CSV log.');
-    }
-
-    let toastTimer;
-    function showToast(msg) {
-      const box = document.getElementById('toast-box');
-      document.getElementById('toast-message').textContent = msg;
-      box.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
-    }
-
-    (function initFromUrl() {
-      const initialChanges = parseInputToChanges(window.location.search);
-      if (Object.keys(initialChanges).length > 0) {
-        updateViaUrl(initialChanges, 'Initial URL GET');
-      } else {
-        addLog('AC', 'Main AC Supply', 'AC: ON (230.0 V AC)', 'NORMAL', 'Default State');
-        addLog('DC', 'DC Supply / Bus', 'DC: ON (48.0 V DC)', 'NORMAL', 'Default State');
-        syncBrowserUrl();
-        updateDashboardUI();
-      }
-    })();
-
-    window.addEventListener('popstate', () => {
-      const popChanges = parseInputToChanges(window.location.search);
-      if (Object.keys(popChanges).length > 0) {
-        updateViaUrl(popChanges, 'Browser History GET');
-      }
+  if (state.updated){
+    $('lastTime').textContent = new Date(state.updated * 1000).toLocaleString([], {
+      day: '2-digit', month: 'short', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', second: '2-digit'
     });
-  </script>
+    $('lastAgo').textContent = '(' + fmtAgo(age) + ')';
+  }
+}
+
+drawBand('bandAc', CFG.ac);
+drawBand('bandDc', CFG.dc);
+render();
+pollStatus();
+setInterval(pollStatus, CFG.pollMs);
+setInterval(render, 1000);
+</script>
 </body>
 </html>
